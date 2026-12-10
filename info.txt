@@ -1,0 +1,47 @@
+const dotenv = require("dotenv").config();
+.config() is the method that actually reads your .env file and loads its variables into Node's process.env object. Without it, importing dotenv does nothing on its own.
+require("dotenv") only loads the library's code into memory
+
+const app = express(); // creates an instance of an Express web application, giving you an object (app) with built-in methods to handle web requests, define routes, and start a server.
+
+const router = express.Router(); // creates a modular, "mini-application" router object in Express.js. It lets you group related routes and middleware into separate files instead of putting your entire API inside one massive server.js or app.js file.
+
+express.Router(). A built-in Express function that generates a new, isolated router instance capable of handling HTTP methods (like .get() and .post()) and middleware (.use()).
+
+router.route(path) creates a chainable route handler for a single URL path, allowing you to attach multiple HTTP methods (like .get(), .post(), .put(), and .delete()) to that exact path without repeating the path string.
+
+Without router.route() (Repetitive):
+javascript
+router.get('/', (req, res) => {
+  res.json({ message: 'Get all contacts' });
+});
+
+router.post('/', (req, res) => {
+  res.json({ message: 'Create a contact' });
+});
+
+With router.route() (Chained & Clean):
+// Handles both GET and POST for '/'
+router.route('/')
+  .get((req, res) => {
+    res.json({ message: 'Get all contacts' });
+  })
+  .post((req, res) => {
+    res.json({ message: 'Create a contact' });
+  });
+
+app.use() mounts middleware functions or routers onto your Express application, telling Express to run specific code whenever a request comes in.
+
+app.use(express.json()) is built-in Express middleware that parses incoming JSON payloads from requests and makes that data accessible on req.body. Without it, req.body is undefined whenever a client sends JSON data (such as in a POST or PUT request).
+
+This code defines a custom Express error-handling middleware that catches errors thrown in your routes or controllers and sends back a structured JSON response instead of Express's default HTML error page.
+const errorHandler = (err, req, res, next) => {
+  const statusCode = res.statusCode ? res.statusCode : 500;
+  res.json({ message: err.message, stackTrace: err.stack });
+};
+
+• (err, req, res, next). The 4 parameters tell Express this is an error-handling middleware rather than regular middleware (which only takes 3). Express automatically skips normal middleware and jumps straight here whenever next(err) is called or an error is thrown.
+• const statusCode = res.statusCode ? res.statusCode : 500;. Checks if you already set an HTTP status code before throwing the error (like res.status(400)). If none was set, it defaults to 500 (Internal Server Error).
+• res.json({ message: err.message, stackTrace: err.stack });. Sends the error message and the file/line trace (err.stack) back to the client in JSON format. 
+
+express-async-handler is a lightweight middleware wrapper that catches errors inside async route handlers and automatically passes them to Express's custom error handler (which is errorHandler in our project), eliminating the need to write repetitive try / catch blocks in every controller.
