@@ -45,3 +45,23 @@ const errorHandler = (err, req, res, next) => {
 • res.json({ message: err.message, stackTrace: err.stack });. Sends the error message and the file/line trace (err.stack) back to the client in JSON format. 
 
 express-async-handler is a lightweight middleware wrapper that catches errors inside async route handlers and automatically passes them to Express's custom error handler (which is errorHandler in our project), eliminating the need to write repetitive try / catch blocks in every controller.
+
+dbConnection -
+• mongoose.connect(...): Opens the connection using CONNECTION_STRING from your .env file.
+• connect.connection.host & name: Confirms in your terminal which cluster host and database you actually connected to (helpful for verifying you aren't accidentally writing to a test or wrong database).
+• process.exit(1): Stops the Node.js application immediately with an error code (1) if the database fails to connect, preventing broken API requests later.
+
+contactModel -
+• required: [true, "..."]: Enforces that the field must be provided before MongoDB saves the document, returning your custom error message if it's missing.
+• timestamps: true: Automatically adds createdAt and updatedAt fields to every contact document.
+• mongoose.model("Contact", contactSchema): Compiles the schema into a model and creates a contacts collection (lowercase and pluralized) in your MongoDB database.
+
+/** @type {import("mongoose").Model<any>} */
+Add a single JSDoc comment right above your require line in contactController.js so VS Code knows Contact is a Mongoose Model:
+
+By default in Mongoose, findByIdAndUpdate() updates the document in MongoDB, but returns the original document as it looked before the changes were applied (new: false is the default).
+• Without { new: true }: Your database gets updated, but updatedContact (and your API response in Thunder Client) still shows the old name, email, or phone number until you make another GET request.
+• With { new: true }: updatedContact contains the fresh, updated values immediately so your res.status(200).json(updatedContact) sends back the latest data.
+
+
+first we have to register then login with the same user ...copy that access_token then paste it on other get request in auth - bearer section. Then we can perform our actions.
